@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Green Hills Mathematics</title>
+<style>
+:root{--bg:#e8f3e3;--paper:#fbfdf9;--green:#174b2c;--mid:#39734a;--muted:#64816a;--line:#d5e6d0;--pale:#dcebd6;--shadow:0 12px 32px rgba(30,75,43,.08)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--green);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.symbols{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0;color:#76a77b;opacity:.18;font-family:Georgia,serif;font-weight:700}
+.symbols span{position:absolute;font-size:clamp(25px,4vw,52px)}.symbols span:nth-child(1){top:8%;left:2%}.symbols span:nth-child(2){top:22%;right:3%}.symbols span:nth-child(3){top:52%;left:1%}.symbols span:nth-child(4){top:73%;right:2%}.symbols span:nth-child(5){bottom:4%;left:18%}.symbols span:nth-child(6){top:42%;right:12%}.symbols span:nth-child(7){top:5%;right:22%}.symbols span:nth-child(8){bottom:20%;left:8%}
+.app{position:relative;z-index:1;max-width:1240px;margin:auto;padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:13px 4px 22px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:46px;height:46px;border-radius:15px;background:var(--green);color:#fff;display:grid;place-items:center;font-size:23px;font-family:Georgia,serif}.brand h1{font-size:18px;letter-spacing:.04em;margin:0}.brand small{color:var(--muted);font-size:12px}
+.header-actions{display:flex;gap:10px;align-items:center}.role-select,.search{border:1px solid var(--line);background:var(--paper);color:var(--green);border-radius:12px;padding:10px 12px;font:inherit}
+.layout{display:grid;grid-template-columns:235px 1fr;gap:20px}.sidebar,.panel,.stat{background:var(--paper);border:1px solid rgba(180,210,175,.65);border-radius:20px;box-shadow:var(--shadow)}
+.sidebar{padding:16px;height:max-content;position:sticky;top:14px}.nav-label{font-size:10px;text-transform:uppercase;letter-spacing:.15em;color:#8aa38b;font-weight:800;padding:10px 10px 8px}.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:#52735a;padding:12px;border-radius:12px;text-align:left;font:600 14px inherit;cursor:pointer;margin:2px 0}.nav:hover,.nav.active{background:#e7f1e2;color:var(--green)}.nav .ico{width:22px;text-align:center;font-size:17px}.side-note{margin-top:22px;padding:14px;background:#edf5e9;border-radius:14px;color:var(--muted);font-size:12px;line-height:1.5}
+main{min-width:0}.welcome{padding:27px 30px;background:linear-gradient(120deg,#dcebd6,#f4f8ef);border:1px solid #d1e4ca;border-radius:22px;position:relative;overflow:hidden}.welcome:after{content:"∑  π  √  ∞  ∫";position:absolute;right:20px;bottom:-8px;font:700 42px Georgia,serif;color:#5c9667;opacity:.16;letter-spacing:8px}.eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:.16em;color:var(--mid);font-weight:800}.welcome h2{font:700 clamp(24px,3vw,34px) Georgia,serif;margin:9px 0;color:var(--green)}.welcome p{margin:0;color:#52735a;max-width:580px;line-height:1.6;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin:17px 0}.stat{padding:17px}.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.stat strong{display:block;font-size:26px;margin-top:10px}.stat .symbol{font-size:19px;color:#6e9c72}
+.content-grid{display:grid;grid-template-columns:1.3fr .9fr;gap:17px}.panel{padding:20px;margin-bottom:17px}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel h3{font:700 19px Georgia,serif;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:5px}.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;font-weight:700;font-size:12px;cursor:pointer}.btn:hover{background:#28613a}.btn.light{background:#e8f2e3;color:var(--green)}.btn.outline{background:transparent;color:var(--green);border:1px solid var(--line)}.assignment{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:14px 0;border-top:1px solid #edf2e9}.assignment:first-of-type{border-top:0}.assignment h4{margin:0 0 5px;font-size:14px}.assignment p{margin:0;color:var(--muted);font-size:12px}.pill{font-size:10px;font-weight:800;padding:6px 9px;border-radius:30px;background:#e7f1e2;color:#39734a;white-space:nowrap}.pill.pending{background:#fff1d8;color:#91631d}.pill.graded{background:#e5f1e9;color:#2f7045}.progress-row{margin:16px 0}.progress-label{display:flex;justify-content:space-between;font-size:12px;margin-bottom:8px;color:#52735a}.bar{height:8px;border-radius:20px;background:#e8efe5;overflow:hidden}.bar span{display:block;height:100%;border-radius:20px;background:#6d9c70}
+.resource{padding:12px;border-radius:13px;background:#f1f7ee;margin:9px 0;display:flex;justify-content:space-between;align-items:center;gap:10px}.resource strong{font-size:13px}.resource small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.page{display:none}.page.active{display:block}.empty{padding:24px;text-align:center;color:var(--muted);font-size:13px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;font-weight:700;color:#52735a}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px;color:var(--green);font:inherit}.field textarea{min-height:90px;resize:vertical}.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #edf2e9}th{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:.08em}
+.resource-link{color:var(--mid);font-size:12px;font-weight:700;text-decoration:none}.resource-link:hover{text-decoration:underline}
+footer{text-align:center;padding:25px;color:#78927a;font-size:11px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--green);color:white;padding:12px 18px;border-radius:12px;font-size:13px;box-shadow:var(--shadow);display:none;z-index:5}
+.modal-backdrop{display:none;position:fixed;inset:0;background:#173d2b66;z-index:4;align-items:center;justify-content:center;padding:18px}.modal{background:var(--paper);border-radius:20px;padding:22px;width:min(520px,100%);max-height:90vh;overflow:auto}.modal h3{font:700 22px Georgia,serif;margin:0 0 12px}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:8px}.nav-label,.side-note{display:none}.nav{white-space:nowrap;width:auto;padding:10px}.content-grid{grid-template-columns:1fr}}
+@media(max-width:580px){.app{padding:12px}.brand h1{font-size:14px}.header-actions{flex-direction:column;align-items:flex-end}.stats{grid-template-columns:repeat(2,1fr)}.welcome{padding:22px}.welcome:after{font-size:27px}.form-row{grid-template-columns:1fr}.panel{padding:16px}}
+
+/* Updated palette: light-green page body with a dark-green interface */
+:root{
+  --bg:#e8f3e3;
+  --paper:#174b2c;
+  --green:#f2f8ed;
+  --mid:#d5e9cf;
+  --muted:#c0d8bd;
+  --line:#39734a;
+  --pale:#245d38;
+  --shadow:0 12px 32px rgba(20,65,35,.12);
+}
+body{background:var(--bg);color:var(--green)}
+.symbols{color:#174b2c;opacity:.22}
+.logo{background:#dcebd6;color:#174b2c}
+.brand small,.nav-label,.sub,.assignment p,.stat-top,.progress-label,
+.side-note,.resource small,footer{color:#c0d8bd}
+.sidebar,.panel,.stat{background:#174b2c;border-color:#39734a;color:#f2f8ed}
+.nav{color:#d5e9cf}
+.nav:hover,.nav.active{background:#2b6840;color:#fff}
+.side-note,.resource{background:#245d38;color:#e5f1df}
+.welcome{background:#174b2c;border-color:#39734a}
+.welcome .eyebrow,.welcome p{color:#d5e9cf}
+.welcome h2{color:#f2f8ed}
+.welcome:after{color:#b5d7ac;opacity:.22}
+.stat .symbol,.symbol{color:#b5d7ac}
+.assignment{border-color:#39734a}
+.assignment h4,.panel h3,.stat strong{color:#f2f8ed}
+.pill{background:#dcebd6;color:#174b2c}
+.pill.pending{background:#f4dfb5;color:#68450f}
+.pill.graded{background:#cfe8d2;color:#174b2c}
+.bar{background:#39734a}
+.bar span{background:#b5d7ac}
+.btn{background:#dcebd6;color:#174b2c}
+.btn:hover{background:#c8e0bf}
+.btn.light{background:#2b6840;color:#f2f8ed}
+.btn.outline{background:transparent;color:#f2f8ed;border-color:#6d9c70}
+.resource-link{color:#d5e9cf}
+.resource-link:hover{color:#fff}
+th,td{border-color:#39734a}
+th{color:#c0d8bd}
+.empty{color:#c0d8bd}
+.field label{color:#d5e9cf}
+.modal{background:#174b2c;color:#f2f8ed}
+.modal h3{color:#f2f8ed}
+.modal .sub{color:#c0d8bd}
+footer{color:#64816a}
+
+.app{display:none}body.in .app{display:block}body.in .gate{display:none}
+.gate{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:var(--bg);padding:18px}.gate-card{background:#174b2c;color:#f2f8ed;border-radius:20px;padding:28px;width:min(400px,100%);text-align:center;box-shadow:var(--shadow)}.gate-card h1{font-size:18px;letter-spacing:.04em;margin:12px 0 4px}.gate-card .logo{margin:auto}.gate-card .field{text-align:left}
+.show{display:flex;gap:8px;align-items:center;font-size:12px;color:#c0d8bd;margin:4px 0 8px}.show input{width:auto}
+</style>
+</head>
+<body>
+<div id="login" class="gate"><div class="gate-card"><div class="logo">∑</div><h1>GREEN HILLS MATHEMATICS</h1><p class="sub" id="gateMsg">Sign in to continue.</p>
+<form id="loginForm"><div class="field"><label for="lu">Username</label><input id="lu" required autocomplete="username"></div><div class="field"><label for="lp">Password</label><input id="lp" type="password" required autocomplete="current-password"></div><label class="show"><input type="checkbox" id="showpw">Show password</label><button class="btn" style="width:100%;padding:12px">Sign in</button></form></div></div>
+<div class="symbols" aria-hidden="true"><span>∑</span><span>π</span><span>√</span><span>∞</span><span>∫</span><span>Δ</span><span>θ</span><span>÷</span></div>
+<div class="app">
+<header>
+ <div class="brand"><div class="logo">∑</div><div><h1>GREEN HILLS MATHEMATICS</h1><small>Learn · Practice · Achieve</small></div></div>
+ <div class="header-actions"><span class="sub" id="who"></span><button class="btn outline" onclick="changeMyPw()">Change password</button><button class="btn light" onclick="signOut()">Sign out</button></div>
+</header>
+<div class="layout">
+<aside class="sidebar">
+ <div class="nav-label">Workspace</div>
+ <button class="nav active" data-page="dashboard"><span class="ico">⌂</span>Dashboard</button>
+ <button class="nav" data-page="assignments"><span class="ico">▤</span>Assignments</button>
+ <button class="nav" data-page="progress"><span class="ico">▥</span>My progress</button>
+ <button class="nav" data-page="results"><span class="ico">★</span>Results</button>
+ <button class="nav" data-page="resources"><span class="ico">▣</span>Resources</button>
+ <div class="nav-label" style="margin-top:12px">Classroom</div>
+ <button class="nav" data-page="teacher" id="teacherNav" style="display:none"><span class="ico">✎</span>Manage class</button>
+ <button class="nav" data-page="users" id="usersNav" style="display:none"><span class="ico">☺</span>Users</button>
+ <div class="side-note">“Mathematics is not about numbers, equations, computations, or algorithms: it is about understanding.”</div>
+</aside>
+<main>
+<section class="page active" id="dashboard">
+ <div class="welcome"><div class="eyebrow">Your mathematics space</div><h2 id="welcomeName">Welcome back.</h2><p>Everything you need to stay organised, submit your work and see how far you've come.</p></div>
+ <div class="stats">
+  <div class="stat"><div class="stat-top"><span>Assignments</span><span class="symbol">▤</span></div><strong id="statAssignments">3</strong><div class="sub">Available to work on</div></div>
+  <div class="stat"><div class="stat-top"><span>Submitted</span><span class="symbol">✓</span></div><strong id="statSubmitted">1</strong><div class="sub">Work handed in</div></div>
+  <div class="stat"><div class="stat-top"><span>Average mark</span><span class="symbol">★</span></div><strong id="statAverage">—</strong><div class="sub">From graded work</div></div>
+  <div class="stat"><div class="stat-top"><span>Resources</span><span class="symbol">▣</span></div><strong>8</strong><div class="sub">Study materials</div></div>
+ </div>
+ <div class="content-grid">
+  <div class="panel"><div class="panel-head"><div><h3>Recent assignments</h3><div class="sub">Keep up with your mathematics tasks</div></div><button class="btn light" onclick="showPage('assignments')">View all</button></div><div id="recentAssignments"></div></div>
+  <div><div class="panel"><div class="panel-head"><div><h3>Learning progress</h3><div class="sub">Your topic overview</div></div></div><div id="miniProgress"></div><button class="btn light" style="width:100%;margin-top:8px" onclick="showPage('progress')">View progress</button></div>
+  <div class="panel"><div class="panel-head"><div><h3>Study tip</h3><span class="symbol">✦</span></div></div><p class="sub" style="line-height:1.7;font-size:13px">Try a few questions every day. When you make a mistake, write down why it happened and practise a similar question.</p></div></div>
+ </div>
+</section>
+<section class="page" id="assignments">
+ <div class="panel"><div class="panel-head"><div><h3>Assignments</h3><div class="sub">View tasks and submit your completed work.</div></div><button class="btn" id="addAssignmentBtn" style="display:none" onclick="openAssignmentModal()">+ Create assignment</button></div><div id="assignmentList"></div></div>
+</section>
+<section class="page" id="progress">
+ <div class="panel"><div class="panel-head"><div><h3>My progress</h3><div class="sub">A snapshot of your practice by topic. Based on your graded work.</div></div></div><div id="progressList"></div></div>
+ <div class="panel"><h3>How to make progress</h3><p class="sub" style="line-height:1.7;font-size:13px">Choose one topic, review the lesson, practise questions without looking at the answers, then check your work. Revisit topics that feel difficult.</p></div>
+</section>
+<section class="page" id="results">
+ <div class="panel"><div class="panel-head"><div><h3>Results & feedback</h3><div class="sub">Marks published by your teacher appear here.</div></div></div><div id="resultsTable"></div></div>
+</section>
+<section class="page" id="resources">
+ <div class="panel"><div class="panel-head"><div><h3>Learning resources</h3><div class="sub">Helpful places to review mathematics concepts and practise.</div></div></div>
+ <div class="resource"><div><strong>Algebra practice</strong><small>Equations, expressions and factorising</small></div><a class="resource-link" href="https://www.khanacademy.org/math/algebra" target="_blank" rel="noopener">Open resource ↗</a></div>
+ <div class="resource"><div><strong>Geometry</strong><small>Shapes, angles and measurement</small></div><a class="resource-link" href="https://www.khanacademy.org/math/geometry" target="_blank" rel="noopener">Open resource ↗</a></div>
+ <div class="resource"><div><strong>Trigonometry</strong><small>Right triangles and trigonometric ratios</small></div><a class="resource-link" href="https://www.khanacademy.org/math/trigonometry" target="_blank" rel="noopener">Open resource ↗</a></div>
+ <div class="resource"><div><strong>Statistics & probability</strong><small>Data, averages and chance</small></div><a class="resource-link" href="https://www.khanacademy.org/math/statistics-probability" target="_blank" rel="noopener">Open resource ↗</a></div>
+ <div class="resource"><div><strong>Math is Fun</strong><small>Clear explanations and worked examples</small></div><a class="resource-link" href="https://www.mathsisfun.com/" target="_blank" rel="noopener">Open resource ↗</a></div>
+ <div class="resource"><div><strong>Desmos graphing calculator</strong><small>Explore graphs and functions</small></div><a class="resource-link" href="https://www.desmos.com/calculator" target="_blank" rel="noopener">Open resource ↗</a></div>
+ </div>
+</section>
+<section class="page" id="teacher">
+ <div class="panel"><div class="panel-head"><div><h3>Class workspace</h3><div class="sub">Grade submitted work and publish results.</div></div><button class="btn" onclick="openAssignmentModal()">+ Create assignment</button></div><div id="teacherSubmissions"></div></div>
+ <div class="panel"><h3>Add exam result</h3><form id="resForm"><div class="form-row"><div class="field"><label for="resStudent">Student</label><select id="resStudent" required></select></div><div class="field"><label for="resExam">Exam</label><input id="resExam" required maxlength="200"></div></div><div class="form-row"><div class="field"><label for="resScore">Score</label><input id="resScore" type="number" step="0.01" min="0" required></div><div class="field"><label for="resMax">Out of</label><input id="resMax" type="number" step="0.01" min="1" value="100" required></div></div><button class="btn">Save result</button></form></div>
+ <div class="panel"><h3>Exam results</h3><div id="staffResults"></div></div>
+</section>
+<section class="page" id="users">
+ <div class="panel"><h3>Add a user</h3><form id="userForm"><div class="form-row"><div class="field"><label for="nuName">Full name</label><input id="nuName" required maxlength="100"></div><div class="field"><label for="nuUser">Username</label><input id="nuUser" required minlength="3" maxlength="30" autocomplete="off"></div></div><div class="form-row"><div class="field"><label for="nuPass">Password (10+ characters)</label><input id="nuPass" type="password" required minlength="10" autocomplete="new-password"></div><div class="field"><label for="nuRole">Role</label><select id="nuRole"><option value="student">Student</option><option value="teacher">Teacher</option></select></div></div><label class="show"><input type="checkbox" id="showpw2">Show password</label><button class="btn">Create user</button></form></div>
+ <div class="panel"><h3>All users</h3><div id="userList"></div></div>
+</section>
+</main></div>
+<footer>GREEN HILLS MATHEMATICS <span>·</span> Keep learning, one problem at a time. <span>∑ π √ ∞</span></footer>
+</div>
+<div class="modal-backdrop" id="submitModal"><div class="modal"><h3>Submit assignment</h3><p class="sub" id="submitTitle"></p><form id="submitForm"><div class="field"><label for="submissionNote">Message to your teacher</label><textarea id="submissionNote" placeholder="Add a note about your work (optional)"></textarea></div><div class="field"><label for="submissionFile">Attach your work</label><input id="submissionFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><div class="sub">PDF, JPG or PNG, up to 50 MB.</div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('submitModal')">Cancel</button><button class="btn">Submit work</button></div></form></div></div>
+<div class="modal-backdrop" id="assignmentModal"><div class="modal"><h3>Create assignment</h3><form id="assignmentForm"><div class="field"><label for="newTitle">Assignment title</label><input id="newTitle" required placeholder="e.g. Quadratic equations practice"></div><div class="form-row"><div class="field"><label for="newTopic">Topic</label><input id="newTopic" required placeholder="Algebra"></div><div class="field"><label for="newDue">Due date</label><input id="newDue" type="date" required></div></div><div class="field"><label for="newDescription">Instructions</label><textarea id="newDescription" placeholder="Describe the task..."></textarea></div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('assignmentModal')">Cancel</button><button class="btn">Publish assignment</button></div></form></div></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+// Paste your two values from Supabase: Project Settings -> API
+const SUPABASE_URL='PASTE_PROJECT_URL_HERE',SUPABASE_ANON_KEY='PASTE_ANON_PUBLIC_KEY_HERE',DOMAIN='mathclass.invalid';
+const sb=(SUPABASE_URL.startsWith('https://')&&window.supabase)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+const $=id=>document.getElementById(id);
+let me=null,HW=[],SUBS=[],RES=[],PEOPLE=[],activeHw=null;
+const staff=()=>me&&me.role!=='student',isOp=()=>me&&me.role==='operator';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtDate=d=>new Date(d).toLocaleDateString([],{dateStyle:'medium'});
+const empty=t=>`<div class="empty">${t}</div>`;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id))}
+document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
+const closeModal=id=>$(id).style.display='none',openAssignmentModal=()=>$('assignmentModal').style.display='flex';
+$('showpw').onchange=e=>$('lp').type=e.target.checked?'text':'password';
+$('showpw2').onchange=e=>$('nuPass').type=e.target.checked?'text':'password';
+
+async function boot(){
+ if(!sb){$('gateMsg').textContent='Not connected to the database yet. Paste your Supabase URL and key at the top of the script, save, and refresh.';return}
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session){document.body.classList.remove('in');return}
+ const{data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
+ if(error||!data){await sb.auth.signOut();return}
+ me=data;document.body.classList.add('in');
+ $('who').textContent=(me.full_name||'')+' ('+me.role+')';$('welcomeName').textContent='Welcome back, '+(me.full_name||'').split(' ')[0]+'.';
+ $('teacherNav').style.display=staff()?'flex':'none';$('usersNav').style.display=isOp()?'flex':'none';$('addAssignmentBtn').style.display=staff()?'inline-block':'none';
+ showPage('dashboard');load();
+}
+$('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;
+ const{error}=await sb.auth.signInWithPassword({email:$('lu').value.trim().toLowerCase()+'@'+DOMAIN,password:$('lp').value});
+ if(error)return alert('Wrong username or password.');$('lp').value='';boot()});
+async function signOut(){await sb.auth.signOut();me=null;document.body.classList.remove('in')}
+async function changeMyPw(){const p=prompt('New password (10+ characters):');if(!p)return;if(p.length<10)return toast('Use at least 10 characters.');const{error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Password changed.')}
+
+async function load(){
+ const rs=await Promise.all([sb.from('homework').select('*').order('due_at'),sb.from('submissions').select('*'),sb.from('exam_results').select('*').order('created_at',{ascending:false}),staff()?sb.from('profiles').select('id,email,full_name,role').order('full_name'):Promise.resolve({data:[]})]);
+ rs.forEach(r=>{if(r.error)toast(r.error.message)});
+ [HW,SUBS,RES,PEOPLE]=rs.map(r=>r.data||[]);render();
+}
+const nameOf=id=>PEOPLE.find(p=>p.id===id)?.full_name||'Student';
+const bars=ps=>ps.map(p=>`<div class="progress-row"><div class="progress-label"><span>${esc(p.topic)}</span><b>${p.value}%</b></div><div class="bar"><span style="width:${p.value}%"></span></div></div>`).join('')||empty('Your progress will appear here once your work is graded.');
+function render(){
+ const mine=SUBS.filter(s=>s.student_id===me.id),graded=mine.filter(s=>s.mark!=null);
+ $('statAssignments').textContent=HW.length;$('statSubmitted').textContent=mine.length;
+ $('statAverage').textContent=graded.length?Math.round(graded.reduce((a,s)=>a+Number(s.mark),0)/graded.length)+'%':'—';
+ const rows=HW.map(h=>{const s=mine.find(x=>x.homework_id===h.id),late=new Date(h.due_at)<new Date();
+  return`<div class="assignment"><div><h4>${esc(h.title)}</h4><p>${esc(h.topic)} · Due ${fmtDate(h.due_at)}</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${s?(s.mark!=null?'<span class="pill graded">Graded</span>':'<span class="pill">Submitted</span>'):late?'<span class="pill pending">Closed</span>':'<span class="pill pending">Not submitted</span>'}${late||staff()?'':`<button class="btn light" onclick="openSubmit('${h.id}')">${s?'Resubmit':'Submit'}</button>`}${staff()?`<button class="btn outline" onclick="delHw('${h.id}')">Delete</button>`:''}</div></div>`}).join('')||empty('No assignments yet.');
+ $('recentAssignments').innerHTML=rows;$('assignmentList').innerHTML=rows;
+ const by={};graded.forEach(s=>{const t=HW.find(h=>h.id===s.homework_id)?.topic||'General';(by[t]??=[]).push(Number(s.mark))});
+ const prog=Object.entries(by).map(([t,a])=>({topic:t,value:Math.round(a.reduce((x,y)=>x+y,0)/a.length)}));
+ $('miniProgress').innerHTML=bars(prog.slice(0,3));$('progressList').innerHTML=bars(prog);
+ const lines=[...graded.map(s=>({n:HW.find(h=>h.id===s.homework_id)?.title||'Assignment',m:Math.round(s.mark)+'%',f:s.feedback||'No feedback added'})),...RES.filter(r=>r.student_id===me.id).map(r=>({n:r.exam_name,m:Math.round(r.score/r.max_score*100)+'%',f:r.score+' / '+r.max_score}))];
+ $('resultsTable').innerHTML=lines.length?`<table><thead><tr><th>Assignment or exam</th><th>Mark</th><th>Feedback</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.n)}</td><td>${l.m}</td><td>${esc(l.f)}</td></tr>`).join('')}</tbody></table>`:empty('No results have been published yet. Your graded work will appear here.');
+ if(!staff())return;
+ $('teacherSubmissions').innerHTML=SUBS.map(s=>{const h=HW.find(x=>x.id===s.homework_id)||{};return`<div class="assignment"><div><h4>${esc(h.title)}</h4><p>${esc(nameOf(s.student_id))} · ${esc(s.note||'No note')}${s.file_path?` · <a class="resource-link" href="#" onclick="openFile(event,'${esc(s.file_path)}')">open file</a>`:''}</p></div><div>${s.mark==null?'':`<span class="pill graded">${s.mark}%</span> `}<button class="btn light" onclick="grade('${s.id}')">${s.mark==null?'Grade':'Edit'}</button></div></div>`}).join('')||empty('No student submissions yet.');
+ $('resStudent').innerHTML=PEOPLE.filter(p=>p.role==='student').map(p=>`<option value="${p.id}">${esc(p.full_name)}</option>`).join('');
+ $('staffResults').innerHTML=RES.length?`<table><thead><tr><th>Student</th><th>Exam</th><th>Score</th><th></th></tr></thead><tbody>${RES.map(r=>`<tr><td>${esc(nameOf(r.student_id))}</td><td>${esc(r.exam_name)}</td><td>${r.score} / ${r.max_score}</td><td><button class="btn outline" onclick="delRes('${r.id}')">Delete</button></td></tr>`).join('')}</tbody></table>`:empty('No exam results yet.');
+ if(isOp())$('userList').innerHTML=`<table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr></thead><tbody>${PEOPLE.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.email.split('@')[0])}</td><td>${esc(p.role)}</td><td>${p.id===me.id?'':`<button class="btn light" onclick="userPw('${p.id}')">New password</button> <button class="btn outline" onclick="userDel('${p.id}')">Delete</button>`}</td></tr>`).join('')}</tbody></table>`;
+}
+async function openFile(e,p){e.preventDefault();const w=window.open('','_blank');const{data,error}=await sb.storage.from('homework').createSignedUrl(p,60);if(error){w.close();return toast(error.message)}w.location=data.signedUrl}
+function openSubmit(id){activeHw=id;const h=HW.find(x=>x.id===id);$('submitTitle').textContent=h.title+' · '+h.topic;$('submitModal').style.display='flex'}
+$('submitForm').addEventListener('submit',async e=>{e.preventDefault();
+ const f=$('submissionFile').files[0],note=$('submissionNote').value;let path='';
+ if(!f&&!note.trim())return toast('Add a note or attach a file.');
+ if(f){const ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'}[f.type];if(!ext||f.size>52428800)return toast('Choose a PDF, JPG or PNG up to 50 MB.');
+  path=`${me.id}/${activeHw}-${Date.now()}.${ext}`;const u=await sb.storage.from('homework').upload(path,f);if(u.error)return toast(u.error.message)}
+ const r=await sb.from('submissions').upsert({homework_id:activeHw,file_path:path,note,submitted_at:new Date().toISOString()},{onConflict:'homework_id,student_id'});
+ if(r.error)return toast(r.error.message);closeModal('submitModal');e.target.reset();toast('Work submitted.');load()});
+$('assignmentForm').addEventListener('submit',async e=>{e.preventDefault();
+ const r=await sb.from('homework').insert({title:$('newTitle').value,topic:$('newTopic').value,description:$('newDescription').value,due_at:new Date($('newDue').value+'T23:59:00').toISOString()});
+ if(r.error)return toast(r.error.message);closeModal('assignmentModal');e.target.reset();toast('Assignment published.');load()});
+async function delHw(id){if(confirm('Delete this assignment and its submissions?')){await sb.from('homework').delete().eq('id',id);load()}}
+async function grade(id){const s=SUBS.find(x=>x.id===id),m=prompt('Enter a mark from 0 to 100:',s.mark??'');if(m===null||m.trim()==='')return;const mark=Number(m);
+ if(!Number.isFinite(mark)||mark<0||mark>100)return toast('Please enter a mark from 0 to 100.');
+ const fb=prompt('Feedback (optional):',s.feedback||'')||'';const r=await sb.from('submissions').update({mark:Math.round(mark),feedback:fb}).eq('id',id);toast(r.error?r.error.message:'Result published.');load()}
+$('resForm').addEventListener('submit',async e=>{e.preventDefault();
+ const r=await sb.from('exam_results').insert({student_id:$('resStudent').value,exam_name:$('resExam').value,score:+$('resScore').value,max_score:+$('resMax').value});
+ if(r.error)return toast(r.error.message);e.target.reset();$('resMax').value=100;toast('Exam result saved.');load()});
+async function delRes(id){if(confirm('Delete this result?')){await sb.from('exam_results').delete().eq('id',id);load()}}
+async function admin(body){const{error}=await sb.functions.invoke('manage-users',{body});if(error){let m=error.message;try{m=(await error.context.json()).error}catch{}return toast(m)}toast('Done.');load()}
+$('userForm').addEventListener('submit',e=>{e.preventDefault();admin({action:'create',username:$('nuUser').value,full_name:$('nuName').value,password:$('nuPass').value,role:$('nuRole').value});e.target.reset()});
+function userPw(id){const p=prompt('New password (10+ characters):');if(p)admin({action:'password',id,password:p})}
+function userDel(id){if(confirm('Delete this user and all their work?'))admin({action:'delete',id})}
+boot();
+</script>
+</body>
+</html>
