@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'https://uqalxlbstsdgrqtfixln.supabase.co/rest/v1/; style-src 'self' 'unsafe-inline'; connect-src 'sb_publishable_dz4EsNV6cpfFNYt0t9aENQ_JW8J5C64*.supabase.co; img-src 'self' data:; object-src 'none'; base-uri 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://uqalxlbstsdgrqtfixln.supabase.co/rest/v1/; style-src 'self' 'unsafe-inline'; connect-src 'self' sb_publishable_dz4EsNV6cpfFNYt0t9aENQ_JW8J5C64*; frame-src blob:; object-src blob:; base-uri 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Green Hills Mathematics</title>
 <style>
@@ -78,7 +78,43 @@ footer{color:#64816a}
 
 .app{display:none}body.in .app{display:block}body.in .gate{display:none}
 .gate{position:fixed;inset:0;z-index:6;display:grid;place-items:center;background:var(--bg);padding:18px}.gate-card{background:#174b2c;color:#f2f8ed;border-radius:20px;padding:28px;width:min(400px,100%);text-align:center;box-shadow:var(--shadow)}.gate-card h1{font-size:18px;letter-spacing:.04em;margin:12px 0 4px}.gate-card .logo{margin:auto}.gate-card .field{text-align:left}
+body.op .sidebar{display:none}body.op .layout{grid-template-columns:1fr}body.op .header-actions .sub{display:inline}
 .show{display:flex;gap:8px;align-items:center;font-size:12px;color:#c0d8bd;margin:4px 0 8px}.show input{width:auto}
+
+/* Fix: input text was light on a white box (invisible). Dark text on white everywhere. */
+.field input,.field select,.field textarea{background:#fff;color:#102f1c;border:1px solid #6d9c70;caret-color:#102f1c}
+.field input::placeholder,.field textarea::placeholder{color:#6b8670;opacity:1}
+.field select option{background:#fff;color:#102f1c}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #b5d7ac;outline-offset:1px}
+.field input:-webkit-autofill{-webkit-text-fill-color:#102f1c;box-shadow:0 0 0 1000px #fff inset}
+.show input{background:revert;color:revert}
+
+/* Loader, paper chooser, due-time picker, viewer */
+.loader{position:fixed;inset:0;z-index:20;display:none;place-items:center;background:rgba(14,40,24,.55);backdrop-filter:blur(3px)}
+.loader.on{display:grid}
+.loader-card{background:#174b2c;color:#f2f8ed;border-radius:20px;padding:26px 34px;text-align:center;box-shadow:var(--shadow);min-width:210px}
+.loader-card p{margin:0;font-size:13px;color:#c0d8bd}
+.spin{width:68px;height:68px;margin:0 auto 14px;position:relative}
+.spin:before{content:"";position:absolute;inset:0;border-radius:50%;border:4px solid #39734a;border-top-color:#b5d7ac;animation:rot .9s linear infinite}
+.spin b{position:absolute;inset:0;display:grid;place-items:center;font:700 28px Georgia,serif;color:#dcebd6;animation:pulse 1.6s ease-in-out infinite}
+@keyframes rot{to{transform:rotate(360deg)}}
+@keyframes pulse{50%{opacity:.35;transform:scale(.8)}}
+@media(prefers-reduced-motion:reduce){.spin:before{animation-duration:3s}.spin b{animation:none}}
+.paper-choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px}
+.paper-card{display:grid;gap:8px;place-items:center;padding:22px 10px;border:2px solid #39734a;border-radius:16px;background:#245d38;color:#f2f8ed;font-weight:700;font-size:15px;font-family:inherit;cursor:pointer}
+.paper-card span{width:46px;height:46px;border-radius:50%;background:#dcebd6;color:#174b2c;display:grid;place-items:center;font:700 22px Georgia,serif}
+.paper-card:hover,.paper-card.sel{border-color:#b5d7ac;background:#2b6840}
+.paper-card.sel:after{content:"Set by your teacher";font-size:10px;font-weight:600;color:#c0d8bd}
+.chips,.seg{display:flex;gap:6px;flex-wrap:wrap}
+.chips button,.seg button{border:1px solid #6d9c70;background:transparent;color:#f2f8ed;border-radius:20px;padding:7px 12px;font-weight:600;font-size:12px;font-family:inherit;cursor:pointer}
+.chips button:hover,.seg button:hover{background:#245d38}
+.chips button.on,.seg button.on{background:#dcebd6;color:#174b2c;border-color:#dcebd6}
+.due-preview{font-size:12px;color:#b5d7ac;background:#245d38;border-radius:10px;padding:9px 11px}
+.due-preview.bad{color:#f4dfb5;background:#5a3a14}
+.modal.wide{width:min(920px,100%)}
+.viewer{width:100%;height:65vh;border:1px solid #39734a;border-radius:12px;background:#fff;display:block}
+img.viewer{height:auto;max-height:65vh;object-fit:contain}
+.mini-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 </style>
 </head>
 <body>
@@ -139,7 +175,7 @@ footer{color:#64816a}
  </div>
 </section>
 <section class="page" id="teacher">
- <div class="panel"><div class="panel-head"><div><h3>Class workspace</h3><div class="sub">Grade submitted work and publish results.</div></div><button class="btn" onclick="openAssignmentModal()">+ Create assignment</button></div><div id="teacherSubmissions"></div></div>
+ <div class="panel"><div class="panel-head"><div><h3>Class workspace</h3><div class="sub">Grade submitted work and publish results.</div></div><button class="btn" onclick="openAssignmentModal()">+ Create assignment</button></div><div class="field" style="max-width:340px"><label for="subFilter">Show work for</label><select id="subFilter"></select></div><div id="teacherSubmissions"></div></div>
  <div class="panel"><h3>Add exam result</h3><form id="resForm"><div class="form-row"><div class="field"><label for="resStudent">Student</label><select id="resStudent" required></select></div><div class="field"><label for="resExam">Exam</label><input id="resExam" required maxlength="200"></div></div><div class="form-row"><div class="field"><label for="resScore">Score</label><input id="resScore" type="number" step="0.01" min="0" required></div><div class="field"><label for="resMax">Out of</label><input id="resMax" type="number" step="0.01" min="1" value="100" required></div></div><button class="btn">Save result</button></form></div>
  <div class="panel"><h3>Exam results</h3><div id="staffResults"></div></div>
 </section>
@@ -150,9 +186,15 @@ footer{color:#64816a}
 </main></div>
 <footer>GREEN HILLS MATHEMATICS <span>·</span> Keep learning, one problem at a time. <span>∑ π √ ∞</span></footer>
 </div>
-<div class="modal-backdrop" id="submitModal"><div class="modal"><h3>Submit assignment</h3><p class="sub" id="submitTitle"></p><form id="submitForm"><div class="field"><label for="submissionNote">Message to your teacher</label><textarea id="submissionNote" placeholder="Add a note about your work (optional)"></textarea></div><div class="field"><label for="submissionFile">Attach your work</label><input id="submissionFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><div class="sub">PDF, JPG or PNG, up to 50 MB.</div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('submitModal')">Cancel</button><button class="btn">Submit work</button></div></form></div></div>
-<div class="modal-backdrop" id="assignmentModal"><div class="modal"><h3>Create assignment</h3><form id="assignmentForm"><div class="field"><label for="newTitle">Assignment title</label><input id="newTitle" required placeholder="e.g. Quadratic equations practice"></div><div class="form-row"><div class="field"><label for="newTopic">Topic</label><input id="newTopic" required placeholder="Algebra"></div><div class="field"><label for="newDue">Due date</label><input id="newDue" type="date" required></div></div><div class="field"><label for="newDescription">Instructions</label><textarea id="newDescription" placeholder="Describe the task..."></textarea></div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('assignmentModal')">Cancel</button><button class="btn">Publish assignment</button></div></form></div></div>
+<div class="modal-backdrop" id="submitModal"><div class="modal"><h3>Submit assignment</h3><p class="sub" id="submitTitle"></p>
+<div id="paperStep"><div class="sub" style="margin-bottom:10px">Step 1 of 2 · Which paper is this work for?</div><div class="paper-choice"><button type="button" class="paper-card" data-paper="Paper 1"><span>1</span>Paper 1</button><button type="button" class="paper-card" data-paper="Paper 2"><span>2</span>Paper 2</button></div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('submitModal')">Cancel</button></div></div>
+<form id="submitForm" style="display:none"><div class="sub" style="margin-bottom:6px">Step 2 of 2 · Add your work</div><span class="pill chosen" id="chosenPaper"></span><div class="field"><label for="submissionNote">Message to your teacher</label><textarea id="submissionNote" placeholder="Add a note about your work (optional)"></textarea></div><div class="field"><label for="submissionFile">Attach your work</label><input id="submissionFile" type="file" accept=".pdf,.jpg,.jpeg,.png"></div><div class="sub">PDF, JPG or PNG, up to 50 MB.</div><div class="modal-actions"><button type="button" class="btn outline" onclick="pickStep()">Back</button><button class="btn">Submit work</button></div></form></div></div>
+<div class="modal-backdrop" id="assignmentModal"><div class="modal"><h3>Create assignment</h3><form id="assignmentForm"><div class="field"><label for="newTitle">Assignment title</label><input id="newTitle" required placeholder="e.g. Quadratic equations practice"></div><div class="form-row"><div class="field"><label for="newTopic">Topic</label><input id="newTopic" required placeholder="Algebra"></div><div class="field"><label>Paper</label><div class="seg" id="paperSeg"><button type="button" class="on" data-v="Paper 1">Paper 1</button><button type="button" data-v="Paper 2">Paper 2</button></div></div></div>
+<div class="field"><label>Due date &amp; time</label><div class="chips" id="dateChips"><button type="button" data-d="0">Today</button><button type="button" data-d="1">Tomorrow</button><button type="button" data-d="3">In 3 days</button><button type="button" data-d="7">Next week</button></div><div class="form-row"><input id="newDue" type="date" required aria-label="Due date"><input id="newTime" type="time" value="23:59" required aria-label="Due time"></div><div class="chips" id="timeChips"><button type="button" data-t="08:00">8:00 AM</button><button type="button" data-t="12:00">12:00 PM</button><button type="button" data-t="15:00">3:00 PM</button><button type="button" data-t="18:00">6:00 PM</button><button type="button" data-t="23:59">11:59 PM</button></div><div class="due-preview" id="duePreview">Pick a date and time.</div></div>
+<div class="field"><label for="newDescription">Instructions</label><textarea id="newDescription" placeholder="Describe the task..."></textarea></div><div class="modal-actions"><button type="button" class="btn outline" onclick="closeModal('assignmentModal')">Cancel</button><button class="btn">Publish assignment</button></div></form></div></div>
 <div class="toast" id="toast"></div>
+<div class="loader on" id="loader" role="status" aria-live="polite"><div class="loader-card"><div class="spin"><b>∑</b></div><p id="loaderMsg">Loading…</p></div></div>
+<div class="modal-backdrop" id="viewModal"><div class="modal wide"><h3 id="viewTitle"></h3><p class="sub" id="viewMeta"></p><p class="sub" id="viewNote"></p><div id="viewBody"></div><div class="modal-actions"><button class="btn outline" id="viewTab" onclick="tabSub(viewId)">Open in new tab</button><button class="btn light" id="viewDl" onclick="dlSub(viewId)">Download</button><button class="btn light" onclick="grade(viewId)">Grade</button><button class="btn" onclick="closeViewer()">Close</button></div></div></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 // Paste your two values from Supabase: Project Settings -> API
@@ -160,47 +202,61 @@ const SUPABASE_URL='PASTE_PROJECT_URL_HERE',SUPABASE_ANON_KEY='PASTE_ANON_PUBLIC
 const sb=(SUPABASE_URL.startsWith('https://')&&window.supabase)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
 const $=id=>document.getElementById(id);
 let me=null,HW=[],SUBS=[],RES=[],PEOPLE=[],activeHw=null;
-const staff=()=>me&&me.role!=='student',isOp=()=>me&&me.role==='operator';
+const staff=()=>me&&me.role==='teacher',isOp=()=>me&&me.role==='operator';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmtDate=d=>new Date(d).toLocaleDateString([],{dateStyle:'medium'});
+let busyN=1;
+function busy(on,msg){busyN=Math.max(0,busyN+(on?1:-1));if(on)$('loaderMsg').textContent=msg||'Loading…';$('loader').classList.toggle('on',busyN>0)}
+const fmtDT=d=>new Date(d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'});
+async function withPaper(fn,row){let r=await fn(row);if(r.error&&/paper/i.test(r.error.message||'')){const{paper,...rest}=row;r=await fn(rest);if(!r.error)toast('Saved, but the paper was not stored. Run the SQL update first.')}return r}
 const empty=t=>`<div class="empty">${t}</div>`;
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',3200)}
 function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.page===id))}
 document.querySelectorAll('.nav').forEach(n=>n.addEventListener('click',()=>showPage(n.dataset.page)));
-const closeModal=id=>$(id).style.display='none',openAssignmentModal=()=>$('assignmentModal').style.display='flex';
+const closeModal=id=>$(id).style.display='none';
 $('showpw').onchange=e=>$('lp').type=e.target.checked?'text':'password';
 $('showpw2').onchange=e=>$('nuPass').type=e.target.checked?'text':'password';
 
 async function boot(){
- if(!sb){$('gateMsg').textContent='Not connected to the database yet. Paste your Supabase URL and key at the top of the script, save, and refresh.';return}
+ if(!sb){$('gateMsg').textContent=SUPABASE_URL.startsWith('https://')?'Could not load the sign-in library. Check your internet connection and refresh.':'Not connected to the database yet. Paste your Supabase URL and key at the top of the script, save, and refresh.';return}
  const{data:{session}}=await sb.auth.getSession();
- if(!session){document.body.classList.remove('in');return}
+ if(!session){document.body.classList.remove('in','op');return}
  const{data,error}=await sb.from('profiles').select('*').eq('id',session.user.id).single();
- if(error||!data){await sb.auth.signOut();return}
- me=data;document.body.classList.add('in');
+ if(error||!data){await sb.auth.signOut();document.body.classList.remove('in','op');$('gateMsg').textContent='Signed in, but no profile was found for this account. Ask the operator to check your account.';return}
+ me=data;document.body.classList.add('in');document.body.classList.toggle('op',isOp());
  $('who').textContent=(me.full_name||'')+' ('+me.role+')';$('welcomeName').textContent='Welcome back, '+(me.full_name||'').split(' ')[0]+'.';
  $('teacherNav').style.display=staff()?'flex':'none';$('usersNav').style.display=isOp()?'flex':'none';$('addAssignmentBtn').style.display=staff()?'inline-block':'none';
- showPage('dashboard');load();
+ if(isOp()){showPage('users');await loadOp();return}
+ showPage('dashboard');await load();
 }
 $('loginForm').addEventListener('submit',async e=>{e.preventDefault();if(!sb)return;
- const{error}=await sb.auth.signInWithPassword({email:$('lu').value.trim().toLowerCase()+'@'+DOMAIN,password:$('lp').value});
- if(error)return alert('Wrong username or password.');$('lp').value='';boot()});
-async function signOut(){await sb.auth.signOut();me=null;document.body.classList.remove('in')}
+ const btn=e.target.querySelector('button.btn');btn.disabled=true;btn.textContent='Signing in…';busy(true,'Signing you in…');
+ try{
+  const{error}=await sb.auth.signInWithPassword({email:$('lu').value.trim().toLowerCase()+'@'+DOMAIN,password:$('lp').value});
+  if(error){const m=error.message||'';$('gateMsg').textContent=/invalid login/i.test(m)?'Wrong username or password.':/not confirmed/i.test(m)?'This account is not activated yet. Ask the operator.':'Sign-in failed: '+m;return}
+  $('lp').value='';$('gateMsg').textContent='Sign in to continue.';await boot();
+ }catch(err){$('gateMsg').textContent='Sign-in failed: '+(err.message||'network error')}
+ finally{btn.disabled=false;btn.textContent='Sign in';busy(false)}});
+async function signOut(){await sb.auth.signOut();me=null;HW=[];SUBS=[];RES=[];PEOPLE=[];document.body.classList.remove('in','op');$('gateMsg').textContent='Sign in to continue.'}
 async function changeMyPw(){const p=prompt('New password (10+ characters):');if(!p)return;if(p.length<10)return toast('Use at least 10 characters.');const{error}=await sb.auth.updateUser({password:p});toast(error?error.message:'Password changed.')}
 
 async function load(){
+ busy(true,'Loading your work…');try{
  const rs=await Promise.all([sb.from('homework').select('*').order('due_at'),sb.from('submissions').select('*'),sb.from('exam_results').select('*').order('created_at',{ascending:false}),staff()?sb.from('profiles').select('id,email,full_name,role').order('full_name'):Promise.resolve({data:[]})]);
  rs.forEach(r=>{if(r.error)toast(r.error.message)});
  [HW,SUBS,RES,PEOPLE]=rs.map(r=>r.data||[]);render();
+ }finally{busy(false)}
 }
+async function loadOp(){busy(true,'Loading users…');try{const r=await sb.from('profiles').select('id,email,full_name,role').order('full_name');if(r.error)toast(r.error.message);PEOPLE=r.data||[];render()}finally{busy(false)}}
 const nameOf=id=>PEOPLE.find(p=>p.id===id)?.full_name||'Student';
 const bars=ps=>ps.map(p=>`<div class="progress-row"><div class="progress-label"><span>${esc(p.topic)}</span><b>${p.value}%</b></div><div class="bar"><span style="width:${p.value}%"></span></div></div>`).join('')||empty('Your progress will appear here once your work is graded.');
 function render(){
+ if(isOp()){renderUsers();return}
  const mine=SUBS.filter(s=>s.student_id===me.id),graded=mine.filter(s=>s.mark!=null);
  $('statAssignments').textContent=HW.length;$('statSubmitted').textContent=mine.length;
  $('statAverage').textContent=graded.length?Math.round(graded.reduce((a,s)=>a+Number(s.mark),0)/graded.length)+'%':'—';
  const rows=HW.map(h=>{const s=mine.find(x=>x.homework_id===h.id),late=new Date(h.due_at)<new Date();
-  return`<div class="assignment"><div><h4>${esc(h.title)}</h4><p>${esc(h.topic)} · Due ${fmtDate(h.due_at)}</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${s?(s.mark!=null?'<span class="pill graded">Graded</span>':'<span class="pill">Submitted</span>'):late?'<span class="pill pending">Closed</span>':'<span class="pill pending">Not submitted</span>'}${late||staff()?'':`<button class="btn light" onclick="openSubmit('${h.id}')">${s?'Resubmit':'Submit'}</button>`}${staff()?`<button class="btn outline" onclick="delHw('${h.id}')">Delete</button>`:''}</div></div>`}).join('')||empty('No assignments yet.');
+  return`<div class="assignment"><div><h4>${esc(h.title)}</h4><p>${esc(h.topic)}${h.paper?' · '+esc(h.paper):''} · Due ${fmtDT(h.due_at)}</p></div><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">${s?(s.mark!=null?'<span class="pill graded">Graded</span>':'<span class="pill">Submitted</span>'):late?'<span class="pill pending">Closed</span>':'<span class="pill pending">Not submitted</span>'}${late||staff()?'':`<button class="btn light" onclick="openSubmit('${h.id}')">${s?'Resubmit':'Submit'}</button>`}${staff()?`<button class="btn outline" onclick="delHw('${h.id}')">Delete</button>`:''}</div></div>`}).join('')||empty('No assignments yet.');
  $('recentAssignments').innerHTML=rows;$('assignmentList').innerHTML=rows;
  const by={};graded.forEach(s=>{const t=HW.find(h=>h.id===s.homework_id)?.topic||'General';(by[t]??=[]).push(Number(s.mark))});
  const prog=Object.entries(by).map(([t,a])=>({topic:t,value:Math.round(a.reduce((x,y)=>x+y,0)/a.length)}));
@@ -208,23 +264,76 @@ function render(){
  const lines=[...graded.map(s=>({n:HW.find(h=>h.id===s.homework_id)?.title||'Assignment',m:Math.round(s.mark)+'%',f:s.feedback||'No feedback added'})),...RES.filter(r=>r.student_id===me.id).map(r=>({n:r.exam_name,m:Math.round(r.score/r.max_score*100)+'%',f:r.score+' / '+r.max_score}))];
  $('resultsTable').innerHTML=lines.length?`<table><thead><tr><th>Assignment or exam</th><th>Mark</th><th>Feedback</th></tr></thead><tbody>${lines.map(l=>`<tr><td>${esc(l.n)}</td><td>${l.m}</td><td>${esc(l.f)}</td></tr>`).join('')}</tbody></table>`:empty('No results have been published yet. Your graded work will appear here.');
  if(!staff())return;
- $('teacherSubmissions').innerHTML=SUBS.map(s=>{const h=HW.find(x=>x.id===s.homework_id)||{};return`<div class="assignment"><div><h4>${esc(h.title)}</h4><p>${esc(nameOf(s.student_id))} · ${esc(s.note||'No note')}${s.file_path?` · <a class="resource-link" href="#" onclick="openFile(event,'${esc(s.file_path)}')">open file</a>`:''}</p></div><div>${s.mark==null?'':`<span class="pill graded">${s.mark}%</span> `}<button class="btn light" onclick="grade('${s.id}')">${s.mark==null?'Grade':'Edit'}</button></div></div>`}).join('')||empty('No student submissions yet.');
+ const fv=$('subFilter').value||'all';
+ $('subFilter').innerHTML='<option value="all">All assignments</option>'+HW.map(h=>`<option value="${h.id}">${esc(h.title)}${h.paper?' ('+esc(h.paper)+')':''}</option>`).join('');
+ $('subFilter').value=HW.some(h=>h.id===fv)?fv:'all';
+ $('teacherSubmissions').innerHTML=SUBS.filter(s=>$('subFilter').value==='all'||s.homework_id===$('subFilter').value).map(s=>{const h=HW.find(x=>x.id===s.homework_id)||{};return`<div class="assignment"><div><h4>${esc(h.title)} ${s.paper?`<span class="pill">${esc(s.paper)}</span>`:''}</h4><p>${esc(nameOf(s.student_id))} · ${s.submitted_at?fmtDT(s.submitted_at)+' · ':''}${esc(s.note||'No note')}</p></div><div class="mini-row">${s.mark==null?'':`<span class="pill graded">${s.mark}%</span>`}<button class="btn light" onclick="viewSub('${s.id}')">View</button>${s.file_path?`<button class="btn outline" onclick="dlSub('${s.id}')">Download</button>`:''}<button class="btn light" onclick="grade('${s.id}')">${s.mark==null?'Grade':'Edit'}</button></div></div>`}).join('')||empty('No student submissions yet.');
  $('resStudent').innerHTML=PEOPLE.filter(p=>p.role==='student').map(p=>`<option value="${p.id}">${esc(p.full_name)}</option>`).join('');
  $('staffResults').innerHTML=RES.length?`<table><thead><tr><th>Student</th><th>Exam</th><th>Score</th><th></th></tr></thead><tbody>${RES.map(r=>`<tr><td>${esc(nameOf(r.student_id))}</td><td>${esc(r.exam_name)}</td><td>${r.score} / ${r.max_score}</td><td><button class="btn outline" onclick="delRes('${r.id}')">Delete</button></td></tr>`).join('')}</tbody></table>`:empty('No exam results yet.');
- if(isOp())$('userList').innerHTML=`<table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr></thead><tbody>${PEOPLE.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.email.split('@')[0])}</td><td>${esc(p.role)}</td><td>${p.id===me.id?'':`<button class="btn light" onclick="userPw('${p.id}')">New password</button> <button class="btn outline" onclick="userDel('${p.id}')">Delete</button>`}</td></tr>`).join('')}</tbody></table>`;
 }
-async function openFile(e,p){e.preventDefault();const w=window.open('','_blank');const{data,error}=await sb.storage.from('homework').createSignedUrl(p,60);if(error){w.close();return toast(error.message)}w.location=data.signedUrl}
-function openSubmit(id){activeHw=id;const h=HW.find(x=>x.id===id);$('submitTitle').textContent=h.title+' · '+h.topic;$('submitModal').style.display='flex'}
+function renderUsers(){$('userList').innerHTML=`<table><thead><tr><th>Name</th><th>Username</th><th>Role</th><th></th></tr></thead><tbody>${PEOPLE.map(p=>`<tr><td>${esc(p.full_name)}</td><td>${esc(p.email.split('@')[0])}</td><td>${esc(p.role)}</td><td>${p.id===me.id?'':`<button class="btn light" onclick="userPw('${p.id}')">New password</button>`}</td></tr>`).join('')}</tbody></table>`}
+let blobUrl=null,viewId=null;
+const extOf=s=>(s.file_path.split('.').pop()||'').toLowerCase();
+function fname(s){const h=HW.find(x=>x.id===s.homework_id)||{};return [nameOf(s.student_id),h.title||'homework',s.paper].filter(Boolean).join('_').replace(/[^\w.-]+/g,'_')+'.'+extOf(s)}
+async function getBlob(s){const{data,error}=await sb.storage.from('homework').download(s.file_path);if(error){toast(error.message);return null}const type={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png'}[extOf(s)]||data.type;return new Blob([data],{type})}
+function saveBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function dlSub(id){const s=SUBS.find(x=>x.id===id);if(!s||!s.file_path)return toast('No file attached.');busy(true,'Preparing download…');try{const b=await getBlob(s);if(b)saveBlob(b,fname(s))}finally{busy(false)}}
+async function tabSub(id){const s=SUBS.find(x=>x.id===id);if(!s||!s.file_path)return;const w=window.open('','_blank');const{data,error}=await sb.storage.from('homework').createSignedUrl(s.file_path,60);if(error){if(w)w.close();return toast(error.message)}if(w)w.location=data.signedUrl}
+async function viewSub(id){
+ const s=SUBS.find(x=>x.id===id);if(!s)return;const h=HW.find(x=>x.id===s.homework_id)||{};closeViewer();viewId=id;
+ $('viewTitle').textContent=h.title||'Homework';
+ $('viewMeta').textContent=[nameOf(s.student_id),s.paper,s.submitted_at&&fmtDT(s.submitted_at)].filter(Boolean).join(' · ');
+ $('viewNote').textContent=s.note?'Note: '+s.note:'';
+ $('viewDl').style.display=$('viewTab').style.display=s.file_path?'':'none';
+ $('viewModal').style.display='flex';
+ if(!s.file_path){$('viewBody').innerHTML=empty('This student did not attach a file. Their note is shown above.');return}
+ busy(true,'Opening work…');
+ try{const b=await getBlob(s);if(!b||viewId!==id)return;blobUrl=URL.createObjectURL(b);
+  const el=document.createElement(b.type==='application/pdf'?'iframe':'img');el.src=blobUrl;el.className='viewer';el.title=el.alt='Submitted work';$('viewBody').appendChild(el)}
+ finally{busy(false)}}
+function closeViewer(){$('viewModal').style.display='none';$('viewBody').innerHTML='';if(blobUrl){URL.revokeObjectURL(blobUrl);blobUrl=null}}
+let subPaper='';
+function pickStep(pre){subPaper='';$('paperStep').style.display='block';$('submitForm').style.display='none';document.querySelectorAll('.paper-card').forEach(c=>c.classList.toggle('sel',!!pre&&c.dataset.paper===pre))}
+function openSubmit(id){activeHw=id;const h=HW.find(x=>x.id===id);$('submitTitle').textContent=h.title+' · '+h.topic;pickStep(h.paper);$('submitModal').style.display='flex'}
+document.querySelectorAll('.paper-card').forEach(c=>c.addEventListener('click',()=>{subPaper=c.dataset.paper;$('chosenPaper').textContent=subPaper;$('paperStep').style.display='none';$('submitForm').style.display='block'}));
 $('submitForm').addEventListener('submit',async e=>{e.preventDefault();
  const f=$('submissionFile').files[0],note=$('submissionNote').value;let path='';
+ if(!subPaper)return pickStep();
  if(!f&&!note.trim())return toast('Add a note or attach a file.');
- if(f){const ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'}[f.type];if(!ext||f.size>52428800)return toast('Choose a PDF, JPG or PNG up to 50 MB.');
-  path=`${me.id}/${activeHw}-${Date.now()}.${ext}`;const u=await sb.storage.from('homework').upload(path,f);if(u.error)return toast(u.error.message)}
- const r=await sb.from('submissions').upsert({homework_id:activeHw,file_path:path,note,submitted_at:new Date().toISOString()},{onConflict:'homework_id,student_id'});
- if(r.error)return toast(r.error.message);closeModal('submitModal');e.target.reset();toast('Work submitted.');load()});
+ busy(true,f?'Uploading your work…':'Submitting…');
+ try{
+  if(f){const ext={'application/pdf':'pdf','image/jpeg':'jpg','image/png':'png'}[f.type];if(!ext||f.size>52428800)return toast('Choose a PDF, JPG or PNG up to 50 MB.');
+   path=`${me.id}/${activeHw}-${Date.now()}.${ext}`;const u=await sb.storage.from('homework').upload(path,f);if(u.error)return toast(u.error.message)}
+  const r=await withPaper(row=>sb.from('submissions').upsert(row,{onConflict:'homework_id,student_id'}),{homework_id:activeHw,file_path:path,note,paper:subPaper,submitted_at:new Date().toISOString()});
+  if(r.error)return toast(r.error.message);
+  closeModal('submitModal');e.target.reset();toast('Work submitted.');
+ }finally{busy(false)}
+ load()});
+const pad=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dueDate=()=>{const d=$('newDue').value,t=$('newTime').value||'23:59';return d?new Date(d+'T'+t+':00'):null};
+const rel=ms=>{const m=Math.round(ms/6e4);if(m<60)return 'in '+m+' min';const h=Math.round(m/60);return h<48?'in '+h+' h':'in '+Math.round(h/24)+' days'};
+function updateDue(){const dt=dueDate(),box=$('duePreview');
+ document.querySelectorAll('#dateChips button').forEach(b=>{const x=new Date();x.setDate(x.getDate()+ +b.dataset.d);b.classList.toggle('on',ymd(x)===$('newDue').value)});
+ document.querySelectorAll('#timeChips button').forEach(b=>b.classList.toggle('on',b.dataset.t===$('newTime').value));
+ if(!dt||isNaN(dt)){box.textContent='Pick a date and time.';box.className='due-preview';return}
+ const ms=dt-Date.now(),past=ms<=0;
+ box.textContent=past?'That time has already passed.':'Due '+dt.toLocaleString([],{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})+' · '+rel(ms);
+ box.className='due-preview'+(past?' bad':'')}
+function openAssignmentModal(){const d=new Date();$('newDue').min=ymd(d);d.setDate(d.getDate()+7);$('newDue').value=ymd(d);$('newTime').value='23:59';
+ document.querySelectorAll('#paperSeg button').forEach((b,i)=>b.classList.toggle('on',i===0));updateDue();$('assignmentModal').style.display='flex'}
+$('dateChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=new Date();d.setDate(d.getDate()+ +b.dataset.d);$('newDue').value=ymd(d);updateDue()});
+$('timeChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('newTime').value=b.dataset.t;updateDue()});
+['newDue','newTime'].forEach(id=>$(id).addEventListener('input',updateDue));
+$('paperSeg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;document.querySelectorAll('#paperSeg button').forEach(x=>x.classList.toggle('on',x===b))});
+$('subFilter').addEventListener('change',render);
 $('assignmentForm').addEventListener('submit',async e=>{e.preventDefault();
- const r=await sb.from('homework').insert({title:$('newTitle').value,topic:$('newTopic').value,description:$('newDescription').value,due_at:new Date($('newDue').value+'T23:59:00').toISOString()});
- if(r.error)return toast(r.error.message);closeModal('assignmentModal');e.target.reset();toast('Assignment published.');load()});
+ const dt=dueDate();if(!dt||isNaN(dt))return toast('Pick a due date and time.');if(dt<=new Date())return toast('The due time must be in the future.');
+ const paper=document.querySelector('#paperSeg .on').dataset.v;
+ busy(true,'Publishing assignment…');
+ try{const r=await withPaper(row=>sb.from('homework').insert(row),{title:$('newTitle').value,topic:$('newTopic').value,description:$('newDescription').value,paper,due_at:dt.toISOString()});
+  if(r.error)return toast(r.error.message);closeModal('assignmentModal');e.target.reset();toast('Assignment published.')}
+ finally{busy(false)}
+ load()});
 async function delHw(id){if(confirm('Delete this assignment and its submissions?')){await sb.from('homework').delete().eq('id',id);load()}}
 async function grade(id){const s=SUBS.find(x=>x.id===id),m=prompt('Enter a mark from 0 to 100:',s.mark??'');if(m===null||m.trim()==='')return;const mark=Number(m);
  if(!Number.isFinite(mark)||mark<0||mark>100)return toast('Please enter a mark from 0 to 100.');
@@ -233,11 +342,14 @@ $('resForm').addEventListener('submit',async e=>{e.preventDefault();
  const r=await sb.from('exam_results').insert({student_id:$('resStudent').value,exam_name:$('resExam').value,score:+$('resScore').value,max_score:+$('resMax').value});
  if(r.error)return toast(r.error.message);e.target.reset();$('resMax').value=100;toast('Exam result saved.');load()});
 async function delRes(id){if(confirm('Delete this result?')){await sb.from('exam_results').delete().eq('id',id);load()}}
-async function admin(body){const{error}=await sb.functions.invoke('manage-users',{body});if(error){let m=error.message;try{m=(await error.context.json()).error}catch{}return toast(m)}toast('Done.');load()}
-$('userForm').addEventListener('submit',e=>{e.preventDefault();admin({action:'create',username:$('nuUser').value,full_name:$('nuName').value,password:$('nuPass').value,role:$('nuRole').value});e.target.reset()});
-function userPw(id){const p=prompt('New password (10+ characters):');if(p)admin({action:'password',id,password:p})}
-function userDel(id){if(confirm('Delete this user and all their work?'))admin({action:'delete',id})}
-boot();
+async function admin(body){busy(true,'Saving…');try{const{error}=await sb.functions.invoke('manage-users',{body});if(error){let m=error.message;try{m=(await error.context.json()).error}catch{}return toast(m)}toast('Done.');await loadOp()}finally{busy(false)}}
+$('userForm').addEventListener('submit',e=>{e.preventDefault();if(!isOp())return;const u=$('nuUser').value.trim().toLowerCase(),role=$('nuRole').value;
+ if(!/^[a-z0-9._-]{3,30}$/.test(u))return toast('Username: 3-30 letters, numbers, dots, dashes or underscores.');
+ if($('nuPass').value.length<10)return toast('Use at least 10 characters.');
+ if(!['student','teacher'].includes(role))return;
+ admin({action:'create',username:u,full_name:$('nuName').value.trim(),password:$('nuPass').value,role});e.target.reset()});
+function userPw(id){if(!isOp())return;const p=prompt('New password (10+ characters):');if(!p)return;if(p.length<10)return toast('Use at least 10 characters.');admin({action:'password',id,password:p})}
+boot().finally(()=>busy(false));
 </script>
 </body>
 </html>
